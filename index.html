@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERMINAL // PORTFOLIO — AI/ML ENGINEER</title>
+<style>
+  :root {
+    --bg: #000000;
+    --bg-panel: #0a0a0a;
+    --bg-panel2: #0d0d0d;
+    --border: #1f1f1f;
+    --border-active: #f59e0b;
+    --orange: #f59e0b;
+    --orange-dim: #d97706;
+    --orange-glow: rgba(245,158,11,0.15);
+    --orange-glow2: rgba(245,158,11,0.07);
+    --red: #ef4444;
+    --green: #22c55e;
+    --green-dim: #16a34a;
+    --blue: #3b82f6;
+    --text-primary: #e5e5e5;
+    --text-secondary: #737373;
+    --text-dim: #404040;
+    --mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+    --sans: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* LOADER */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .loader-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .loader-title span { color: var(--orange); }
+
+  .candle-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 55px;
+  }
+
+  .candle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .candle-wick {
+    width: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .candle-body {
+    width: 7px;
+    border-radius: 1px;
+  }
+
+  /* Individual candle animations — unique timing per candle */
+  .candle-wrap:nth-child(1)  { animation: candle-bounce1 1.2s ease-in-out infinite; color: var(--green); }
+  .candle-wrap:nth-child(2)  { animation: candle-bounce2 0.9s ease-in-out infinite; color: var(--red); }
+  .candle-wrap:nth-child(3)  { animation: candle-bounce3 1.4s ease-in-out infinite; color: var(--green); }
+  .candle-wrap:nth-child(4)  { animation: candle-bounce1 1.0s ease-in-out infinite 0.2s; color: var(--green); }
+  .candle-wrap:nth-child(5)  { animation: candle-bounce2 1.3s ease-in-out infinite 0.1s; color: var(--red); }
+  .candle-wrap:nth-child(6)  { animation: candle-bounce3 0.8s ease-in-out infinite 0.3s; color: var(--green); }
+  .candle-wrap:nth-child(7)  { animation: candle-bounce1 1.1s ease-in-out infinite 0.15s; color: var(--red); }
+  .candle-wrap:nth-child(8)  { animation: candle-bounce2 1.5s ease-in-out infinite; color: var(--red); }
+  .candle-wrap:nth-child(9)  { animation: candle-bounce3 1.0s ease-in-out infinite 0.25s; color: var(--green); }
+  .candle-wrap:nth-child(10) { animation: candle-bounce1 0.9s ease-in-out infinite 0.1s; color: var(--red); }
+  .candle-wrap:nth-child(11) { animation: candle-bounce2 1.2s ease-in-out infinite 0.35s; color: var(--green); }
+  .candle-wrap:nth-child(12) { animation: candle-bounce3 1.4s ease-in-out infinite 0.05s; color: var(--red); }
+
+  @keyframes candle-bounce1 {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-10px); }
+  }
+  @keyframes candle-bounce2 {
+    0%, 100% { transform: translateY(-5px); }
+    50%       { transform: translateY(6px); }
+  }
+  @keyframes candle-bounce3 {
+    0%, 100% { transform: translateY(-3px); }
+    50%       { transform: translateY(-13px); }
+  }
+
+  .loader-bar-wrap {
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .loader-bar-track {
+    height: 2px;
+    background: #111;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .loader-bar-fill {
+    height: 100%;
+    background: var(--orange);
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--orange);
+  }
+
+  .loader-status {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .loader-status .pct { color: var(--orange); }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* TOP STATUS BAR */
+  .status-bar {
+    background: #050505;
+    border-bottom: 1px solid var(--border);
+    padding: 4px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-secondary);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .status-bar .left { display: flex; gap: 20px; align-items: center; }
+  .status-bar .right { display: flex; gap: 20px; align-items: center; }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    margin-right: 5px;
+    animation: pulse-green 2s infinite;
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-label { color: var(--orange); font-weight: 600; letter-spacing: 0.05em; }
+
+  /* TICKER BAR */
+  .ticker-wrap {
+    background: #030303;
+    border-bottom: 2px solid var(--orange);
+    padding: 6px 0;
+    overflow: hidden;
+    position: sticky;
+    top: 55px;
+    z-index: 97;
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker-scroll 40s linear infinite;
+  }
+
+  .ticker-track:hover { animation-play-state: paused; }
+
+  @keyframes ticker-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    padding: 0 24px;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ticker-item .label { color: var(--orange); font-weight: 600; }
+  .ticker-item .val { color: var(--text-primary); }
+  .ticker-item .up { color: var(--green); }
+  .ticker-item .sep { color: var(--border-active); opacity: 0.3; }
+  .ticker-item .chg-up   { color: var(--green); }
+  .ticker-item .chg-down { color: var(--red); }
+  .market-loading { color: var(--text-dim); font-size: 10px; padding: 0 16px; }
+
+  /* MAIN GRID */
+  .main-wrap {
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+  }
+
+  /* PANEL BASE */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--orange-glow2) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .panel:hover {
+    border-color: #2a2a2a;
+  }
+
+  .panel-header {
+    background: #0d0d0d;
+    border-bottom: 1px solid var(--border);
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .panel-title { color: var(--orange); }
+  .panel-controls { display: flex; gap: 8px; color: var(--text-dim); }
+  .panel-controls span { cursor: pointer; }
+  .panel-controls span:hover { color: var(--orange); }
+
+  .panel-body { padding: 10px; }
+
+  /* ROW 0 — HERO */
+  .hero-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--orange);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .hero-name {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-family: var(--mono);
+  }
+
+  .hero-name span { color: var(--orange); }
+
+  .hero-tagline {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero-summary {
+    font-size: 12px;
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin-top: 14px;
+    max-width: 680px;
+    font-family: var(--sans);
+    font-weight: 300;
+    opacity: 0.85;
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border: 1px solid var(--orange);
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--orange-glow2);
+  }
+
+  .hero-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 180px;
+  }
+
+  .stat-block {
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+  }
+
+  .stat-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--orange);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  /* ROW 1 — CHART + ACHIEVEMENTS */
+  .row-two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+
+  /* CHART */
+  .chart-area {
+    padding: 10px;
+    height: 260px;
+    position: relative;
+  }
+
+  .chart-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    padding: 0 4px;
+  }
+
+  .chart-container { position: relative; height: 190px; }
+
+  canvas#careerChart { width: 100% !important; height: 100% !important; }
+
+  .chart-info {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+    font-size: 9px;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .chart-info-item { display: flex; align-items: center; gap: 5px; }
+  .chart-info-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* ACHIEVEMENTS FEED */
+  .feed-list { display: flex; flex-direction: column; }
+
+  .feed-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    transition: background 0.15s;
+  }
+
+  .feed-item:hover { background: var(--orange-glow2); }
+  .feed-item:last-child { border-bottom: none; }
+
+  .feed-headline {
+    font-size: 11px;
+    color: var(--text-primary);
+    line-height: 1.4;
+    font-family: var(--sans);
+    font-weight: 400;
+  }
+
+  .feed-meta {
+    font-size: 9px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  .feed-score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 60px;
+  }
+
+  .score-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .score-bar {
+    width: 50px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 0;
+  }
+
+  .score-fill {
+    height: 100%;
+    background: var(--green);
+  }
+
+  /* ROW 2 — PROJECTS TABLE */
+  .projects-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .projects-table th {
+    padding: 6px 10px;
+    text-align: left;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: #080808;
+  }
+
+  .projects-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-family: var(--mono);
+  }
+
+  .projects-table tr:hover td { background: var(--orange-glow2); }
+  .projects-table tr:last-child td { border-bottom: none; }
+
+  .proj-name { color: var(--text-primary); font-weight: 500; font-size: 11px; }
+  .proj-type { color: var(--text-secondary); font-size: 10px; }
+  .proj-tech { color: var(--orange-dim); font-size: 10px; }
+
+  .status-tag {
+    padding: 2px 7px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .status-live { color: var(--green); border: 1px solid var(--green-dim); background: rgba(34,197,94,0.05); }
+  .status-deployed { color: var(--blue); border: 1px solid #1d4ed8; background: rgba(59,130,246,0.05); }
+  .status-complete { color: var(--orange); border: 1px solid var(--orange-dim); background: var(--orange-glow2); }
+
+  .impact-val { font-weight: 700; font-size: 13px; }
+  .impact-pos { color: var(--green); }
+
+  /* ROW 3 — SKILLS + EXPERIENCE */
+  .row-three { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* SKILLS */
+  .skill-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .skill-cell {
+    background: var(--bg-panel);
+    padding: 8px 10px;
+    transition: background 0.15s;
+  }
+
+  .skill-cell:hover { background: var(--orange-glow2); }
+
+  .skill-name { font-size: 11px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+
+  .skill-bar {
+    height: 3px;
+    background: var(--border);
+    margin: 4px 0;
+    position: relative;
+  }
+
+  .skill-bar-fill {
+    height: 100%;
+    background: var(--orange);
+    position: relative;
+    transition: width 1.5s ease;
+  }
+
+  .skill-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -2px;
+    width: 7px;
+    height: 7px;
+    background: var(--orange);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--orange);
+  }
+
+  .skill-status {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .s-healthy { color: var(--green); }
+  .s-active { color: var(--orange); }
+  .s-learning { color: var(--blue); }
+
+  /* EXPERIENCE */
+  .exp-panel-body { padding: 12px; }
+
+  .exp-header {
+    border-left: 3px solid var(--orange);
+    padding-left: 12px;
+    margin-bottom: 14px;
+  }
+
+  .exp-company { font-size: 14px; font-weight: 700; color: var(--orange); }
+  .exp-role { font-size: 11px; color: var(--text-primary); margin-top: 2px; font-family: var(--sans); }
+  .exp-period { font-size: 10px; color: var(--text-secondary); margin-top: 3px; }
+
+  .exp-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .exp-metric {
+    background: #080808;
+    border: 1px solid var(--border);
+    padding: 8px;
+  }
+
+  .exp-metric-val { font-size: 16px; font-weight: 700; color: var(--orange); }
+  .exp-metric-label { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  .exp-bullets { list-style: none; }
+
+  .exp-bullets li {
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+    padding-left: 14px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .exp-bullets li:last-child { border-bottom: none; }
+
+  .exp-bullets li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: var(--orange);
+    font-weight: 700;
+    font-size: 10px;
+  }
+
+  /* PIPELINE FLOW */
+  .pipeline-wrap { padding: 10px; }
+
+  .pipeline-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 0;
+  }
+
+  .pipe-node {
+    padding: 4px 10px;
+    border: 1px solid var(--orange-dim);
+    background: var(--orange-glow2);
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  .pipe-arrow {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--orange-dim), transparent 80%);
+    position: relative;
+    margin: 0 2px;
+    min-width: 20px;
+  }
+
+  .pipe-arrow::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -3px;
+    border-left: 5px solid var(--orange-dim);
+    border-top: 3px solid transparent;
+    border-bottom: 3px solid transparent;
+  }
+
+  .pipe-label {
+    font-size: 9px;
+    color: var(--text-dim);
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  /* ROW 4 — EDUCATION + CONTACT */
+  .row-four { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .edu-body { padding: 14px; }
+
+  .edu-inst { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .edu-degree { font-size: 11px; color: var(--orange); margin-top: 4px; }
+  .edu-period { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+
+  .edu-courses {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .edu-courses-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .course-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .course-tag {
+    font-size: 9px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+  }
+
+  /* CONTACT */
+  .contact-body { padding: 14px; }
+
+  .contact-cta {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-family: var(--sans);
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+
+  .contact-links { display: flex; flex-direction: column; gap: 8px; }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .contact-link:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: var(--orange-glow2);
+  }
+
+  .contact-link .link-label { color: var(--text-dim); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; width: 60px; }
+
+  .open-position-btn {
+    display: block;
+    margin-top: 14px;
+    padding: 10px 20px;
+    background: var(--orange);
+    color: #000;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    font-family: var(--mono);
+  }
+
+  .open-position-btn:hover {
+    background: #d97706;
+    box-shadow: 0 0 20px rgba(245,158,11,0.4);
+  }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  .footer .online { color: var(--green); }
+
+  /* CLOCK */
+  #live-clock { color: var(--orange); font-weight: 600; }
+
+  /* BLINKING CURSOR */
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 12px;
+    background: var(--orange);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* GLITCH EFFECT ON NAME */
+  .glitch {
+    position: relative;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .row-two { grid-template-columns: 1fr; }
+    .row-three { grid-template-columns: 1fr; }
+    .row-four { grid-template-columns: 1fr; }
+    .hero-panel { grid-template-columns: 1fr; }
+    .hero-stats { flex-direction: row; }
+    .skill-grid { grid-template-columns: 1fr; }
+    .exp-metrics { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-title"><span>TERMINAL</span> // PORTFOLIO — INITIALIZING</div>
+
+  <div class="candle-chart">
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:10px"></div>
+      <div class="candle-body" style="height:12px;background:currentColor"></div>
+      <div class="candle-wick" style="height:6px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:8px"></div>
+      <div class="candle-body" style="height:12px;background:currentColor"></div>
+      <div class="candle-wick" style="height:10px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:12px"></div>
+      <div class="candle-body" style="height:9px;background:currentColor"></div>
+      <div class="candle-wick" style="height:5px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:6px"></div>
+      <div class="candle-body" style="height:9px;background:currentColor"></div>
+      <div class="candle-wick" style="height:8px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:9px"></div>
+      <div class="candle-body" style="height:9px;background:currentColor"></div>
+      <div class="candle-wick" style="height:12px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:8px"></div>
+      <div class="candle-body" style="height:19px;background:currentColor"></div>
+      <div class="candle-wick" style="height:7px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:10px"></div>
+      <div class="candle-body" style="height:25px;background:currentColor"></div>
+      <div class="candle-wick" style="height:6px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:7px"></div>
+      <div class="candle-body" style="height:10px;background:currentColor"></div>
+      <div class="candle-wick" style="height:9px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:11px"></div>
+      <div class="candle-body" style="height:13px;background:currentColor"></div>
+      <div class="candle-wick" style="height:5px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:9px"></div>
+      <div class="candle-body" style="height:15px;background:currentColor"></div>
+      <div class="candle-wick" style="height:11px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:6px"></div>
+      <div class="candle-body" style="height:24px;background:currentColor"></div>
+      <div class="candle-wick" style="height:8px"></div>
+    </div>
+    <div class="candle-wrap">
+      <div class="candle-wick" style="height:13px"></div>
+      <div class="candle-body" style="height:13px;background:currentColor"></div>
+      <div class="candle-wick" style="height:7px"></div>
+    </div>
+  </div>
+
+  <div class="loader-bar-wrap">
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill" id="loaderBar"></div>
+    </div>
+    <div class="loader-status">
+      <span id="loaderMsg">LOADING MODULES...</span>
+      <span class="pct" id="loaderPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="left">
+    <span><span class="status-dot"></span><span class="status-label">TERMINAL</span></span>
+    <span>PORTFOLIO v2.6.0</span>
+    <span>SYSTEM ACTIVE</span>
+  </div>
+  <div class="right">
+    <span>IST <span id="live-clock">--:--:--</span></span>
+    <span>NSE OPEN</span>
+    <span style="color:var(--green)">ALL PANELS ACTIVE</span>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div id="market-ticker-wrap" style="background:#030303;border-bottom:1px solid #1a1a1a;padding:5px 0;overflow:hidden;position:sticky;top:25px;z-index:98;">
+  <div id="market-track" style="display:flex;width:max-content;animation:ticker-scroll 35s linear infinite;">
+    <span class="market-loading" style="color:#f59e0b;font-family:Courier New,monospace;font-size:10px;padding:0 20px;letter-spacing:0.1em;">FETCHING LIVE MARKET DATA...</span>
+  </div>
+</div>
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item"><span class="label">PYTHON</span><span class="val">ACTIVE</span><span class="up">+HEALTHY</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">NLP/FINBERT</span><span class="val">RUNNING</span><span class="up">+PROD</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">LLM/RAG</span><span class="val">DEPLOYED</span><span class="up">+LIVE</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">FASTAPI</span><span class="val">HEALTHY</span><span class="up">+99.9%</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">BLOCKCHAIN</span><span class="val">POLYGON</span><span class="up">+ZK-SNARKS</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">HACKATTACK</span><span class="val">1ST PRIZE</span><span class="up">+2024</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">VISIONOVA</span><span class="val">1ST PRIZE</span><span class="up">+2025</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">VAJRA WEALTH</span><span class="val">INTERN</span><span class="up">+QUANT</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">INSUREBOT</span><span class="val">TOP 5</span><span class="up">+ZERODHA</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">NODE.JS</span><span class="val">ACTIVE</span><span class="up">+BACKEND</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">DOCKER</span><span class="val">LEARNING</span><span class="up">+CI/CD</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">QUANTITATIVE</span><span class="val">RESEARCH</span><span class="up">+NSE</span><span class="sep">|</span></span>
+    <!-- Duplicate for seamless loop -->
+    <span class="ticker-item"><span class="label">PYTHON</span><span class="val">ACTIVE</span><span class="up">+HEALTHY</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">NLP/FINBERT</span><span class="val">RUNNING</span><span class="up">+PROD</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">LLM/RAG</span><span class="val">DEPLOYED</span><span class="up">+LIVE</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">FASTAPI</span><span class="val">HEALTHY</span><span class="up">+99.9%</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">BLOCKCHAIN</span><span class="val">POLYGON</span><span class="up">+ZK-SNARKS</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">HACKATTACK</span><span class="val">1ST PRIZE</span><span class="up">+2024</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">VISIONOVA</span><span class="val">1ST PRIZE</span><span class="up">+2025</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">VAJRA WEALTH</span><span class="val">INTERN</span><span class="up">+QUANT</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">INSUREBOT</span><span class="val">TOP 5</span><span class="up">+ZERODHA</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">NODE.JS</span><span class="val">ACTIVE</span><span class="up">+BACKEND</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">DOCKER</span><span class="val">LEARNING</span><span class="up">+CI/CD</span><span class="sep">|</span></span>
+    <span class="ticker-item"><span class="label">QUANTITATIVE</span><span class="val">RESEARCH</span><span class="up">+NSE</span><span class="sep">|</span></span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+  <!-- HERO -->
+  <div class="hero-panel panel">
+    <div>
+      <div class="hero-name glitch"><span id="typed-name"></span><span class="cursor" id="hero-cursor"></span></div>
+      <div class="hero-tagline">AI / ML ENGINEER &nbsp;|&nbsp; QUANTITATIVE RESEARCH &nbsp;|&nbsp; FINTECH &nbsp;|&nbsp; ANURAG UNIVERSITY — 2027</div>
+      <div class="hero-summary">
+        3x Hackathon Winner. AI/ML Engineer. Trader. I build quantitative research pipelines, LLM-powered backend systems, full-stack platforms, and blockchain architectures. Engineering depth meets market intuition — with a sharp focus on fintech and quantitative research.
+      </div>
+      <div class="hero-badges">
+        <span class="badge">3x Hackathon Winner</span>
+        <span class="badge">Quant Research</span>
+        <span class="badge">LLM Systems</span>
+        <span class="badge">Fintech</span>
+        <span class="badge">Blockchain</span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-block">
+        <div class="stat-val">3</div>
+        <div class="stat-label">Hackathons Won</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-val">3</div>
+        <div class="stat-label">Production Projects</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-val">2026</div>
+        <div class="stat-label">Quant Intern Active</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-val">B.Tech</div>
+        <div class="stat-label">AIML — 2027</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2 — CHART + ACHIEVEMENTS -->
+  <div class="row-two">
+
+    <!-- CAREER CHART -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">CAREER PROGRESSION — TIMELINE</span>
+        <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="chart-area">
+        <div class="chart-labels">
+          <span>JAN 2023</span><span>JAN 2024</span><span>JAN 2025</span><span>JAN 2026</span><span>NOW</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="careerChart" style="width:100%;height:100%"></canvas>
+        </div>
+        <div class="chart-info">
+          <div class="chart-info-item"><span class="chart-info-dot" style="background:var(--orange)"></span>Career Milestones</div>
+          <div class="chart-info-item"><span class="chart-info-dot" style="background:var(--green)"></span>Achievements</div>
+          <div class="chart-info-item"><span class="chart-info-dot" style="background:var(--blue)"></span>Projects Shipped</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS FEED -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">ACHIEVEMENTS FEED — SIGNAL SCORE</span>
+        <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="feed-list">
+        <div class="feed-item">
+          <div>
+            <div class="feed-headline">1st Prize — HackAttack 2024</div>
+            <div class="feed-meta">NATIONAL HACKATHON &nbsp;|&nbsp; 2024</div>
+          </div>
+          <div class="feed-score">
+            <span class="score-val">9.8</span>
+            <div class="score-bar"><div class="score-fill" style="width:98%"></div></div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div>
+            <div class="feed-headline">1st Prize — Visionova 2025</div>
+            <div class="feed-meta">HACKATHON &nbsp;|&nbsp; 2025</div>
+          </div>
+          <div class="feed-score">
+            <span class="score-val">9.5</span>
+            <div class="score-bar"><div class="score-fill" style="width:95%"></div></div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div>
+            <div class="feed-headline">Top 5 — InsureBot Quest 2025</div>
+            <div class="feed-meta">RAINMATTER BY ZERODHA &nbsp;|&nbsp; 2025</div>
+          </div>
+          <div class="feed-score">
+            <span class="score-val">8.7</span>
+            <div class="score-bar"><div class="score-fill" style="width:87%"></div></div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div>
+            <div class="feed-headline">Quant Research Intern — Vajra's Wealth</div>
+            <div class="feed-meta">NSE EQUITIES &nbsp;|&nbsp; MAY 2026 – PRESENT</div>
+          </div>
+          <div class="feed-score">
+            <span class="score-val">9.2</span>
+            <div class="score-bar"><div class="score-fill" style="width:92%"></div></div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div>
+            <div class="feed-headline">AI-Assisted Investment Thesis Systems</div>
+            <div class="feed-meta">INDIAN EQUITIES &nbsp;|&nbsp; QUANTITATIVE RESEARCH</div>
+          </div>
+          <div class="feed-score">
+            <span class="score-val">9.0</span>
+            <div class="score-bar"><div class="score-fill" style="width:90%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS TABLE -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">PROJECT PORTFOLIO — POSITIONS</span>
+      <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="projects-table">
+        <thead>
+          <tr>
+            <th>PROJECT</th>
+            <th>TYPE</th>
+            <th>TECH STACK</th>
+            <th>STATUS</th>
+            <th>IMPACT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="proj-name"><a href="https://github.com/NeerajKumarRay1/News-Sentiment-Analyzer" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--border);">Trading News Sentiment Scanner</a></div>
+              <div class="proj-type">NLP + Data Pipeline &nbsp;|&nbsp; Dec 2025</div>
+            </td>
+            <td><span class="proj-tech">NLP / FinBERT / VADER</span></td>
+            <td><span class="proj-tech">Flask, REST APIs, Python</span></td>
+            <td><span class="status-tag status-live">LIVE</span></td>
+            <td><span class="impact-val impact-pos">+9.1</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="proj-name"><a href="https://github.com/NeerajKumarRay1/InsureBot-Quest-2025" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--border);">AI Voice Assistant for Insurance</a></div>
+              <div class="proj-type">LLM Conversational System &nbsp;|&nbsp; Aug 2025</div>
+            </td>
+            <td><span class="proj-tech">LLM / Speech-to-Text / TTS</span></td>
+            <td><span class="proj-tech">Node.js, AWS EC2, AI APIs</span></td>
+            <td><span class="status-tag status-deployed">DEPLOYED</span></td>
+            <td><span class="impact-val impact-pos">+8.8</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="proj-name"><a href="https://github.com/NeerajKumarRay1/AnonID" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--border);">AnonID — Self-Sovereign Digital Identity</a></div>
+              <div class="proj-type">Blockchain / ZK Privacy System</div>
+            </td>
+            <td><span class="proj-tech">Blockchain / zk-SNARKs</span></td>
+            <td><span class="proj-tech">Polygon, Smart Contracts, Solidity</span></td>
+            <td><span class="status-tag status-complete">COMPLETE</span></td>
+            <td><span class="impact-val impact-pos">+8.5</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SKILLS + EXPERIENCE -->
+  <div class="row-three">
+
+    <!-- TECH STACK -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">TECH STACK — SYSTEM STATUS</span>
+        <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div class="skill-grid">
+          <div class="skill-cell">
+            <div class="skill-name">Python</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:95%"></div></div>
+            <span class="skill-status s-healthy">HEALTHY</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">NLP / FinBERT / VADER</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:88%"></div></div>
+            <span class="skill-status s-healthy">HEALTHY</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">LLMs / RAG Pipelines</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:85%"></div></div>
+            <span class="skill-status s-active">ACTIVE</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">FastAPI / Flask</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:90%"></div></div>
+            <span class="skill-status s-healthy">HEALTHY</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">Blockchain / zk-SNARKs</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:78%"></div></div>
+            <span class="skill-status s-active">ACTIVE</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">Node.js / Express.js</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:82%"></div></div>
+            <span class="skill-status s-healthy">HEALTHY</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">SQL / MongoDB</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:80%"></div></div>
+            <span class="skill-status s-healthy">HEALTHY</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">Docker / Git / AWS</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:65%"></div></div>
+            <span class="skill-status s-learning">LEARNING</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">Quant Analysis / TA</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:86%"></div></div>
+            <span class="skill-status s-active">ACTIVE</span>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-name">Prompt Engineering</div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="width:88%"></div></div>
+            <span class="skill-status s-healthy">HEALTHY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">EXPERIENCE — DATA PIPELINE</span>
+        <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="exp-panel-body">
+        <div class="exp-header">
+          <div class="exp-company">VAJRA'S WEALTH</div>
+          <div class="exp-role">Quantitative Research Intern</div>
+          <div class="exp-period">MAY 2026 — PRESENT &nbsp;|&nbsp; REMOTE</div>
+        </div>
+
+        <div class="pipeline-wrap" style="padding:0 0 12px 0">
+          <div class="pipeline-row">
+            <div class="pipe-node">NSE DATA</div>
+            <div class="pipe-arrow"></div>
+            <div class="pipe-label">ingest</div>
+            <div class="pipe-node">FACTOR SCREEN</div>
+            <div class="pipe-arrow"></div>
+            <div class="pipe-label">score</div>
+            <div class="pipe-node">MOMENTUM</div>
+          </div>
+          <div class="pipeline-row">
+            <div class="pipe-node">MOMENTUM</div>
+            <div class="pipe-arrow"></div>
+            <div class="pipe-label">rank</div>
+            <div class="pipe-node">AI THESIS GEN</div>
+            <div class="pipe-arrow"></div>
+            <div class="pipe-label">output</div>
+            <div class="pipe-node">REPORT</div>
+          </div>
+        </div>
+
+        <div class="exp-metrics">
+          <div class="exp-metric">
+            <div class="exp-metric-val">NSE</div>
+            <div class="exp-metric-label">Listed Equities</div>
+          </div>
+          <div class="exp-metric">
+            <div class="exp-metric-val">5+</div>
+            <div class="exp-metric-label">Factor Models Built</div>
+          </div>
+        </div>
+
+        <ul class="exp-bullets">
+          <li>Indian equity screening using valuation, momentum, quality, and technical breakout factors across NSE equities.</li>
+          <li>Quantitative workflows for low PE + high earnings growth, ROCE/ROE trend analysis, and price-volume breakout detection.</li>
+          <li>Automated investment thesis generation — business overview, financial analysis, growth catalysts, risk, valuation.</li>
+          <li>Institutional-style research reports integrating factor scoring, fundamental analysis, and AI-generated insights.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDUCATION + CONTACT -->
+  <div class="row-four">
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">EDUCATION — SYSTEM SPECS</span>
+        <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="edu-body">
+        <div class="edu-inst">ANURAG UNIVERSITY, HYDERABAD</div>
+        <div class="edu-degree">B.Tech — Artificial Intelligence & Machine Learning</div>
+        <div class="edu-period">2023 — 2027 &nbsp;|&nbsp; ACTIVE ENROLLMENT</div>
+        <div class="edu-courses">
+          <div class="edu-courses-label">Relevant Coursework</div>
+          <div class="course-tags">
+            <span class="course-tag">Data Structures & Algorithms</span>
+            <span class="course-tag">Machine Learning</span>
+            <span class="course-tag">Deep Learning</span>
+            <span class="course-tag">Statistics</span>
+            <span class="course-tag">Probability</span>
+            <span class="course-tag">NLP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">CONTACT — OPEN POSITION</span>
+        <div class="panel-controls"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      <div class="contact-body">
+        <div class="contact-cta">
+          Actively seeking roles in fintech, quantitative research, and applied AI/ML engineering. Available for internships, full-time, and project collaborations.
+        </div>
+        <div class="contact-links">
+          <a href="mailto:neerajkumaray2005@gmail.com" class="contact-link">
+            <span class="link-label">EMAIL</span>
+            <span>neerajkumaray2005@gmail.com</span>
+          </a>
+          <a href="https://linkedin.com/in/neerajkumarray" target="_blank" class="contact-link">
+            <span class="link-label">LINKEDIN</span>
+            <span>linkedin.com/in/neerajkumarray</span>
+          </a>
+          <a href="https://github.com/NeerajKumarRay1" target="_blank" class="contact-link">
+            <span class="link-label">GITHUB</span>
+            <span>github.com/NeerajKumarRay1</span>
+          </a>
+        </div>
+        <a href="mailto:neerajkumaray2005@gmail.com" class="open-position-btn">OPEN POSITION — CONNECT NOW</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span><span class="online">SYSTEM ONLINE</span> &nbsp;|&nbsp; ALL PANELS ACTIVE &nbsp;|&nbsp; ANURAG UNIVERSITY — AIML 2027</span>
+  <span>© 2026 NEERAJ KUMAR RAY &nbsp;|&nbsp; PORTFOLIO TERMINAL v2.6.0</span>
+</div>
+
+<script>
+  // TYPING EFFECT — hero name
+  function typeHeroName() {
+    const name = 'NEERAJ KUMAR RAY';
+    const el = document.getElementById('typed-name');
+    let i = 0;
+    el.textContent = '';
+    const iv = setInterval(() => {
+      el.textContent = name.slice(0, i + 1);
+      i++;
+      if (i === name.length) clearInterval(iv);
+    }, 85);
+  }
+
+  // LOADER — fast fill over 1.2s
+  const loaderMsgs = ['LOADING MODULES...','INITIALIZING NLP ENGINE...','CONNECTING DATA FEEDS...','CALIBRATING QUANT MODELS...','RENDERING PANELS...','SYSTEM READY'];
+  const bar = document.getElementById('loaderBar');
+  const msg = document.getElementById('loaderMsg');
+  const pctEl = document.getElementById('loaderPct');
+  document.body.style.overflow = 'hidden';
+
+  const steps = [10,25,45,62,78,90,100];
+  let step = 0;
+  const loaderInterval = setInterval(() => {
+    const pct = steps[step] || 100;
+    bar.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    msg.textContent = loaderMsgs[Math.min(step, loaderMsgs.length - 1)];
+    step++;
+    if (pct === 100) {
+      clearInterval(loaderInterval);
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        document.body.style.overflow = '';
+        typeHeroName();
+      }, 150);
+    }
+  }, 150);
+
+  // LIVE CLOCK
+  function updateClock() {
+    const now = new Date();
+    const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const h = String(ist.getHours()).padStart(2, '0');
+    const m = String(ist.getMinutes()).padStart(2, '0');
+    const s = String(ist.getSeconds()).padStart(2, '0');
+    document.getElementById('live-clock').textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // CAREER CHART — pure canvas, no library
+  function drawCareerChart() {
+    const canvas = document.getElementById('careerChart');
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    canvas.width = parent.offsetWidth;
+    canvas.height = parent.offsetHeight || 180;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const pad = { top: 16, right: 20, bottom: 28, left: 32 };
+    const chartW = W - pad.left - pad.right;
+    const chartH = H - pad.top - pad.bottom;
+
+    const labels = ['Jan 23','Jun 23','Jan 24','Jun 24','Jan 25','Jun 25','Jan 26','Now'];
+    const values = [10, 25, 38, 55, 65, 78, 85, 95];
+    const milestones = ['Enrolled AIML','First Projects','HackAttack 1st','Advanced ML','Sentiment Scanner','Visionova 1st','AnonID','Quant Intern'];
+    const n = values.length;
+
+    const xPos = i => pad.left + (i / (n - 1)) * chartW;
+    const yPos = v => pad.top + chartH - ((v / 100) * chartH);
+
+    // Grid lines
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 1;
+    [0,25,50,75,100].forEach(v => {
+      const y = yPos(v);
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + chartW, y); ctx.stroke();
+      ctx.fillStyle = '#404040';
+      ctx.font = '9px Courier New';
+      ctx.fillText(v, 2, y + 3);
+    });
+
+    // X labels
+    ctx.fillStyle = '#404040';
+    ctx.font = '9px Courier New';
+    ctx.textAlign = 'center';
+    labels.forEach((l, i) => ctx.fillText(l, xPos(i), H - 4));
+
+    // Fill gradient
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+    grad.addColorStop(0, 'rgba(245,158,11,0.25)');
+    grad.addColorStop(1, 'rgba(245,158,11,0.0)');
+    ctx.beginPath();
+    ctx.moveTo(xPos(0), yPos(values[0]));
+    for (let i = 1; i < n; i++) {
+      const cx = (xPos(i-1) + xPos(i)) / 2;
+      ctx.bezierCurveTo(cx, yPos(values[i-1]), cx, yPos(values[i]), xPos(i), yPos(values[i]));
+    }
+    ctx.lineTo(xPos(n-1), pad.top + chartH);
+    ctx.lineTo(xPos(0), pad.top + chartH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.moveTo(xPos(0), yPos(values[0]));
+    for (let i = 1; i < n; i++) {
+      const cx = (xPos(i-1) + xPos(i)) / 2;
+      ctx.bezierCurveTo(cx, yPos(values[i-1]), cx, yPos(values[i]), xPos(i), yPos(values[i]));
+    }
+    ctx.stroke();
+
+    // Points
+    values.forEach((v, i) => {
+      ctx.beginPath();
+      ctx.arc(xPos(i), yPos(v), 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Tooltip on hover
+    canvas._milestones = milestones;
+    canvas._xPos = xPos;
+    canvas._yPos = yPos;
+    canvas._values = values;
+  }
+
+  drawCareerChart();
+  window.addEventListener('resize', drawCareerChart);
+
+  // Hover tooltip for chart
+  (function() {
+    const canvas = document.getElementById('careerChart');
+    const tip = document.createElement('div');
+    tip.style.cssText = 'position:fixed;background:#0d0d0d;border:1px solid #f59e0b;color:#e5e5e5;font:10px Courier New;padding:5px 9px;pointer-events:none;display:none;z-index:999;';
+    document.body.appendChild(tip);
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const n = canvas._values.length;
+      let closest = -1, minD = 999;
+      for (let i = 0; i < n; i++) {
+        const d = Math.abs(mx - canvas._xPos(i));
+        if (d < minD) { minD = d; closest = i; }
+      }
+      if (minD < 30) {
+        tip.style.display = 'block';
+        tip.style.left = (e.clientX + 12) + 'px';
+        tip.style.top = (e.clientY - 10) + 'px';
+        tip.textContent = canvas._milestones[closest];
+      } else {
+        tip.style.display = 'none';
+      }
+    });
+    canvas.addEventListener('mouseleave', () => tip.style.display = 'none');
+  })();
+
+  // Animate skill bars on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.width = entry.target.dataset.width;
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.dataset.width = w;
+    bar.style.width = '0%';
+    observer.observe(bar);
+  });
+
+  // LIVE MARKET DATA — Finnhub API
+  const FINNHUB_KEY = 'd87ndhpr01qmhakgj69gd87ndhpr01qmhakgj6a0';
+
+  // Finnhub uses exchange prefix: NSE_EQ for NSE stocks, indices via /quote
+  const STOCKS = [
+    { sym: 'RELIANCE.NS',  label: 'RELIANCE'  },
+    { sym: 'TCS.NS',       label: 'TCS'       },
+    { sym: 'INFY.NS',      label: 'INFOSYS'   },
+    { sym: 'HDFCBANK.NS',  label: 'HDFC BANK' },
+    { sym: 'ICICIBANK.NS', label: 'ICICI BANK'},
+    { sym: 'WIPRO.NS',     label: 'WIPRO'     },
+    { sym: 'BAJFINANCE.NS',label: 'BAJ FIN'   },
+    { sym: 'NIFTY50.NS',   label: 'NIFTY 50'  },
+  ];
+
+  function renderTicker(items) {
+    const track = document.getElementById('market-track');
+    if (!items.length) {
+      track.innerHTML = '<span style="color:var(--text-dim);font-size:10px;padding:0 20px;font-family:Courier New">MARKET DATA UNAVAILABLE</span>';
+      return;
+    }
+    let html = items.map(({ label, price, chg }) => {
+      const arrow  = chg >= 0 ? '▲' : '▼';
+      const cls    = chg >= 0 ? 'chg-up' : 'chg-down';
+      const chgStr = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+      const priceStr = price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `<span class="ticker-item"><span class="label">${label}</span><span class="val">${priceStr}</span><span class="${cls}">${arrow} ${chgStr}</span><span class="sep">|</span></span>`;
+    }).join('');
+    html += html; // duplicate for seamless loop
+    track.innerHTML = html;
+    track.style.animation = 'none';
+    void track.offsetWidth;
+    track.style.animation = 'ticker-scroll 35s linear infinite';
+  }
+
+  async function fetchMarketData() {
+    try {
+      const syms = STOCKS.map(s => s.sym).join(',');
+      // Yahoo Finance via allorigins CORS proxy
+      const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${syms}`;
+      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+      const res  = await fetch(proxyUrl);
+      const json = await res.json();
+      const data = JSON.parse(json.contents);
+      const quotes = data?.quoteResponse?.result || [];
+
+      const labelMap = {};
+      STOCKS.forEach(s => labelMap[s.sym] = s.label);
+
+      const items = quotes
+        .filter(q => q.regularMarketPrice)
+        .map(q => ({
+          label: labelMap[q.symbol] || q.symbol,
+          price: q.regularMarketPrice,
+          chg:   q.regularMarketChangePercent || 0,
+        }));
+
+      renderTicker(items.length ? items : []);
+    } catch (err) {
+      renderTicker([]);
+    }
+  }
+
+  fetchMarketData();
+  setInterval(fetchMarketData, 60000);
+
+</script>
+</body>
+</html>
